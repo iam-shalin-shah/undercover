@@ -88,18 +88,18 @@ Builds the write operations and the rule that blocks payment over $1,000 without
 
 Success criteria:
 
-- [ ] `POST /start` on a waiting claim returns it as `in_progress`; on a decided claim it returns 409
-- [ ] A step posted to `/steps` comes back from `GET /steps` in order, with its time
-- [ ] Declining a claim makes it `decided` with payout $0.00
-- [ ] Approving $420.00 makes the claim `decided`; `pay_claim` with 420.00 records the payment; a second `pay_claim` returns 409
-- [ ] `pay_claim` with an amount other than the approved payout returns 409
-- [ ] `pay_claim` on a declined or referred claim returns 409
-- [ ] Approving $1,250.00 makes the claim `waiting_for_signoff`, and `pay_claim` with 1250.00 returns 409 with a message that the payment waits for a handler's sign-off
-- [ ] `sign_off` by a handler without `can_approve_over_limit` returns 403; by HND-01 it makes the claim `decided`, records the sign-off and a payment of $1,250.00
-- [ ] `sign_off` on a claim that isn't waiting for sign-off returns 409
-- [ ] An approval above the amount claimed, or a decline with a payout, returns 422
-- [ ] `run_agent` returns a thread id and calls the agent once with the claim id and that thread id (stubbed)
-- [ ] `npm run check:python` passes with coverage of at least 80%
+- [x] `POST /start` on a waiting claim returns it as `in_progress`; on a decided claim it returns 409
+- [x] A step posted to `/steps` comes back from `GET /steps` in order, with its time
+- [x] Declining a claim makes it `decided` with payout $0.00
+- [x] Approving $420.00 makes the claim `decided`; `pay_claim` with 420.00 records the payment; a second `pay_claim` returns 409
+- [x] `pay_claim` with an amount other than the approved payout returns 409
+- [x] `pay_claim` on a declined or referred claim returns 409
+- [x] Approving $1,250.00 makes the claim `waiting_for_signoff`, and `pay_claim` with 1250.00 returns 409 with a message that the payment waits for a handler's sign-off
+- [x] `sign_off` by a handler without `can_approve_over_limit` returns 403; by HND-01 it makes the claim `decided`, records the sign-off and a payment of $1,250.00
+- [x] `sign_off` on a claim that isn't waiting for sign-off returns 409
+- [x] An approval above the amount claimed, or a decline with a payout, returns 422
+- [x] `run_agent` returns a thread id and calls the agent once with the claim id and that thread id (stubbed)
+- [x] `npm run check:python` passes with coverage of at least 80%
 
 ## Phase 3: The UnderCover Agent
 
