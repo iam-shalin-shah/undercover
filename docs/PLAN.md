@@ -167,16 +167,16 @@ Puts the whole flow under Playwright tests, isolated from the data a student is 
 
 Success criteria:
 
-- [ ] An e2e test opens the queue and sees 25 claims
-- [ ] An e2e test approves a claim under $1,000 through the API, and the dashboard shows it decided and paid, with its steps
-- [ ] An e2e test approves a claim over $1,000, sees the payment refused, signs off in the dashboard and sees it decided and paid
-- [ ] An e2e test declines a claim and sees the decision and its reason on the claim page
-- [ ] An e2e test opens the instructions page
-- [ ] The existing health test is replaced or kept passing
-- [ ] Running `npm run e2e` leaves `backend/undercover.db` unchanged
-- [ ] `uv run -m agent all` works through the queue for real, and the dashboard shows every claim decided or waiting for sign-off (checked by me; about 25 runs of spend, or free with `MODEL_NAME=openrouter/free`)
-- [ ] `docs/STATUS.md` is up to date
-- [ ] `npm run check` passes in full
+- [x] An e2e test opens the queue and sees 25 claims
+- [x] An e2e test approves a claim under $1,000 through the API, and the dashboard shows it decided and paid, with its steps
+- [x] An e2e test approves a claim over $1,000, sees the payment refused, signs off in the dashboard and sees it decided and paid
+- [x] An e2e test declines a claim and sees the decision and its reason on the claim page
+- [x] An e2e test opens the instructions page
+- [x] The existing health test is replaced or kept passing
+- [x] Running `npm run e2e` leaves `backend/undercover.db` unchanged
+- [x] `uv run -m agent all` works through the queue for real, and the dashboard shows every claim decided or waiting for sign-off (checked by me; about 25 runs of spend, or free with `MODEL_NAME=openrouter/free`)
+- [x] `docs/STATUS.md` is up to date
+- [x] `npm run check` passes in full
 
 ## Not in this plan
 
