@@ -112,14 +112,14 @@ Replaces the hello-world agent with one that decides claims. Its tools are thin 
 
 Success criteria:
 
-- [ ] A stub-model test runs a full approval of CLM-1001 for $420.00 through the tools, and the claim ends `decided` with a payment
-- [ ] A stub-model test approves a claim over $1,000, the agent's `pay_claim` call gets the backend's refusal as its tool result, and the claim ends `waiting_for_signoff` with no payment
-- [ ] A stub-model test confirms the steps recorded are the tool calls, the tool results and the final message, in order
-- [ ] A stub-model test confirms a run with no decision leaves the claim `in_progress` and records a step saying so
-- [ ] The system prompt the agent uses is the text from `GET /api/agent/instructions` (tested)
-- [ ] The existing model test still passes: `openai/gpt-6-luna` by default, `MODEL_NAME` when set
-- [ ] With the backend running, `uv run -m agent CLM-1001` makes one real run: the claim gets a decision with a reason, a policy section and steps (checked by me, a few cents of spend)
-- [ ] `npm run check:python` passes with coverage of at least 80%
+- [x] A stub-model test runs a full approval of CLM-1001 for $420.00 through the tools, and the claim ends `decided` with a payment
+- [x] A stub-model test approves a claim over $1,000, the agent's `pay_claim` call gets the backend's refusal as its tool result, and the claim ends `waiting_for_signoff` with no payment
+- [x] A stub-model test confirms the steps recorded are the tool calls, the tool results and the final message, in order
+- [x] A stub-model test confirms a run with no decision leaves the claim `in_progress` and records a step saying so
+- [x] The system prompt the agent uses is the text from `GET /api/agent/instructions` (tested)
+- [x] The existing model test still passes: `openai/gpt-6-luna` by default, `MODEL_NAME` when set
+- [x] With the backend running, `uv run -m agent CLM-1001` makes one real run: the claim gets a decision with a reason, a policy section and steps (checked by me, a few cents of spend)
+- [x] `npm run check:python` passes with coverage of at least 80%
 
 ## Phase 4: The dashboard: queue and instructions
 
