@@ -72,3 +72,7 @@ labs/*_desk/
 *.swp
 .DS_Store
 Thumbs.db
+
+# UnderCover databases
+backend/undercover.db
+e2e/undercover-e2e.db
