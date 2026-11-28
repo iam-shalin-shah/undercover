@@ -175,9 +175,23 @@ def test_decline_with_a_payout(client):
     assert response.json()["detail"] == "A decline has a payout of $0.00"
 
 
+def status_seen_by_another_connection(claim_id):
+    connection = sqlite3.connect(db.path())
+    row = connection.execute(
+        "SELECT status FROM claims WHERE claim_id = ?", (claim_id,)
+    ).fetchone()
+    connection.close()
+    return row[0]
+
+
 def test_run_agent(client, monkeypatch):
     calls = []
-    monkeypatch.setattr(main, "run_claim_agent", lambda *args: calls.append(args))
+
+    def fake_agent(claim_id, thread_id):
+        assert status_seen_by_another_connection(claim_id) == "in_progress"
+        calls.append((claim_id, thread_id))
+
+    monkeypatch.setattr(main, "run_claim_agent", fake_agent)
     response = client.post("/api/claims/CLM-1001/run").json()
     assert response["claim_id"] == "CLM-1001"
     assert calls == [("CLM-1001", response["thread_id"])]

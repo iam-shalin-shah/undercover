@@ -151,11 +151,11 @@ Builds the claim page, where handlers see the claim, the agent's work and its de
 
 Success criteria:
 
-- [ ] Vitest tests cover each part of the page in each state, the polling, the Run agent button and both sign-off outcomes
-- [ ] `npm run check:ts` passes with coverage of at least 80%
-- [ ] With `npm run dev`, the Playwright MCP server shows CLM-1001 in full: story, 3 items totaling $420.00, documents
-- [ ] After a real Run agent click on a claim, the Playwright MCP server shows steps appearing while it runs, then the decision with its reason and policy section, and the queue shows the new status
-- [ ] For a claim the agent approves above $1,000, the Playwright MCP server shows it waiting for sign-off with no payment, then decided and paid after signing off as Dana Whitfield
+- [x] Vitest tests cover each part of the page in each state, the polling, the Run agent button and both sign-off outcomes
+- [x] `npm run check:ts` passes with coverage of at least 80%
+- [x] With `npm run dev`, the Playwright MCP server shows CLM-1001 in full: story, 3 items totaling $420.00, documents
+- [x] After a real Run agent click on a claim, the Playwright MCP server shows steps appearing while it runs, then the decision with its reason and policy section, and the queue shows the new status
+- [x] For a claim the agent approves above $1,000, the Playwright MCP server shows it waiting for sign-off with no payment, then decided and paid after signing off as Dana Whitfield
 
 ## Phase 6: End-to-end tests and handover
 

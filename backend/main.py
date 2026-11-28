@@ -273,6 +273,7 @@ def run_agent(claim_id: str, db: Db, background_tasks: BackgroundTasks) -> RunSt
     claim = store.get_claim(db, claim_id)
     require_status(claim, {"waiting", "in_progress"}, "be run")
     set_status(db, claim_id, "in_progress")
+    db.commit()  # background tasks run before the request's connection commits
     thread_id = uuid4().hex
     background_tasks.add_task(run_claim_agent, claim_id, thread_id)
     return RunStarted(claim_id=claim_id, thread_id=thread_id)

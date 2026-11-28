@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { stubApi, summary } from "./testing";
+import { POLICY, claim, stubApi, summary } from "./testing";
 
 afterEach(() => {
   cleanup();
@@ -31,6 +31,9 @@ it("moves between pages as the address changes", async () => {
   stubApi({
     "GET /api/claims": [summary()],
     "GET /api/agent/instructions": { text: "Decide claims." },
+    "GET /api/claims/CLM-1001": claim(),
+    "GET /api/claims/CLM-1001/steps": [],
+    "GET /api/policies/POL-2001": POLICY,
   });
   render(<App />);
   go("#/instructions");
