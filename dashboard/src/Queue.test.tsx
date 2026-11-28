@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Queue } from "./Queue";
-import { failure, stubApi, summary } from "./testing";
+import { entry, failure, stubApi } from "./testing";
 
 afterEach(() => {
   cleanup();
@@ -10,15 +10,22 @@ afterEach(() => {
 });
 
 const CLAIMS = [
-  summary(),
-  summary({
+  entry(),
+  entry({
     claim_id: "CLM-1003",
     customer_name: "Ana Ruiz",
     claim_type: "emergency_medical",
     amount_claimed: 3800,
     status: "waiting_for_signoff",
+    decision: "approve",
+    payout: 3750,
   }),
-  summary({ claim_id: "CLM-1004", status: "decided" }),
+  entry({
+    claim_id: "CLM-1004",
+    status: "decided",
+    decision: "decline",
+    payout: 0,
+  }),
 ];
 
 it("shows each claim with where it stands", async () => {
@@ -33,6 +40,25 @@ it("shows each claim with where it stands", async () => {
   expect(within(row).getByText("Waiting for sign-off").className).toBe(
     "chip status-waiting_for_signoff",
   );
+});
+
+it("shows each claim's decision and payout", async () => {
+  stubApi({ "GET /api/claims": CLAIMS });
+  render(<Queue />);
+  await screen.findByRole("columnheader", { name: "Decision" });
+  const [, waiting, overLimit, declined] = screen.getAllByRole("row") as [
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  expect(within(waiting).getByText("Not yet")).toBeDefined();
+  expect(within(overLimit).getByText("Approved").className).toBe(
+    "chip verdict-approve",
+  );
+  expect(within(overLimit).getByText("$3,750.00")).toBeDefined();
+  expect(within(declined).getByText("Declined")).toBeDefined();
+  expect(within(declined).getByText("$0.00")).toBeDefined();
 });
 
 it("counts the claims in each state", async () => {

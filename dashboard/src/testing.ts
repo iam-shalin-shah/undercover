@@ -1,5 +1,12 @@
 import { vi } from "vitest";
-import type { Claim, ClaimSummary, Handler, Policy, Step } from "./api";
+import type {
+  Claim,
+  ClaimSummary,
+  Handler,
+  Policy,
+  QueueEntry,
+  Step,
+} from "./api";
 
 export type Routes = Record<string, unknown>;
 
@@ -30,6 +37,10 @@ export function summary(overrides: Partial<ClaimSummary> = {}): ClaimSummary {
     status: "waiting",
     ...overrides,
   };
+}
+
+export function entry(overrides: Partial<QueueEntry> = {}): QueueEntry {
+  return { ...summary(), decision: null, payout: null, ...overrides };
 }
 
 export function claim(overrides: Partial<Claim> = {}): Claim {

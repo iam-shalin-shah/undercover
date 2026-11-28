@@ -46,6 +46,9 @@ test("an approval under the limit is decided and paid", async ({
   const steps = page.getByRole("region", { name: "Agent's steps" });
   await expect(steps.getByText("Calls get_claim")).toBeVisible();
   await expect(page.locator(".claim-head .chip")).toHaveText("Decided");
+  await page.goto("/");
+  const row = page.getByRole("row", { name: /CLM-1001/ });
+  await expect(row.locator("td.decision")).toHaveText("Approved$420.00");
 });
 
 test("an approval over the limit waits for a handler's sign-off", async ({

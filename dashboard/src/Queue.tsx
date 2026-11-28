@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { StatusChip } from "./Chips";
+import { StatusChip, VerdictChip } from "./Chips";
 import { STATUS_LABELS, STATUSES, label, money } from "./format";
 import { useLoader } from "./hooks";
 
@@ -35,6 +35,7 @@ export function Queue() {
               <th className="amount">Claimed</th>
               <th>Submitted</th>
               <th>Status</th>
+              <th>Decision</th>
             </tr>
           </thead>
           <tbody>
@@ -50,6 +51,16 @@ export function Queue() {
                 <td className="mono">{claim.submitted_on}</td>
                 <td>
                   <StatusChip status={claim.status} />
+                </td>
+                <td className="decision">
+                  {claim.decision ? (
+                    <>
+                      <VerdictChip verdict={claim.decision} />
+                      <span className="mono">{money(claim.payout ?? 0)}</span>
+                    </>
+                  ) : (
+                    <span className="note">Not yet</span>
+                  )}
                 </td>
               </tr>
             ))}

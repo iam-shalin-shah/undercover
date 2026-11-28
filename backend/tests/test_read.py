@@ -11,6 +11,25 @@ def test_queue(client):
     dates = [claim["submitted_on"] for claim in claims]
     assert dates == sorted(dates)
     assert claims[0]["customer_name"]
+    assert {(claim["decision"], claim["payout"]) for claim in claims} == {(None, None)}
+
+
+def test_queue_shows_each_decision(client):
+    client.post("/api/claims/CLM-1001/start")
+    client.post(
+        "/api/claims/CLM-1001/decision",
+        json={
+            "decision": "approve",
+            "payout": 420,
+            "reason": "Covered.",
+            "policy_section": "Section 3",
+        },
+    )
+    claims = {claim["claim_id"]: claim for claim in client.get("/api/claims").json()}
+    assert claims["CLM-1001"]["decision"] == "approve"
+    assert claims["CLM-1001"]["payout"] == 420
+    assert claims["CLM-1001"]["status"] == "decided"
+    assert claims["CLM-1002"]["decision"] is None
 
 
 def test_claim(client):

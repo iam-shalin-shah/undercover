@@ -17,12 +17,12 @@ from backend.models import (
     AddOn,
     Claim,
     ClaimHistory,
-    ClaimSummary,
     DecisionIn,
     Handler,
     PaymentIn,
     Plan,
     Policy,
+    QueueEntry,
     RunStarted,
     SignOffIn,
     Status,
@@ -53,7 +53,7 @@ def health() -> dict[str, str]:
 
 
 @app.get("/api/claims", operation_id="list_claims")
-def list_claims(db: Db) -> list[ClaimSummary]:
+def list_claims(db: Db) -> list[QueueEntry]:
     """List the claims queue with where each claim stands."""
     return store.list_claims(db)
 

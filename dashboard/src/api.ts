@@ -13,6 +13,11 @@ export interface ClaimSummary {
   status: Status;
 }
 
+export interface QueueEntry extends ClaimSummary {
+  decision: Verdict | null;
+  payout: number | null;
+}
+
 export interface Item {
   description: string;
   category: string;
@@ -105,7 +110,7 @@ function post<T>(path: string, body: object): Promise<T> {
 }
 
 export const api = {
-  claims: () => request<ClaimSummary[]>("/api/claims"),
+  claims: () => request<QueueEntry[]>("/api/claims"),
   claim: (claimId: string) => request<Claim>(`/api/claims/${claimId}`),
   steps: (claimId: string) => request<Step[]>(`/api/claims/${claimId}/steps`),
   policy: (policyId: string) => request<Policy>(`/api/policies/${policyId}`),

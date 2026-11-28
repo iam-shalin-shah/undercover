@@ -50,6 +50,11 @@ class ClaimSummary(BaseModel):
     status: Status
 
 
+class QueueEntry(ClaimSummary):
+    decision: Verdict | None
+    payout: float | None
+
+
 class Claim(ClaimSummary):
     policy_id: str
     customer_id: str

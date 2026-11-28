@@ -5,7 +5,7 @@ import sqlite3
 
 from fastapi import HTTPException
 
-from backend.models import Claim, ClaimSummary
+from backend.models import Claim, QueueEntry
 
 
 def not_found(kind: str, key: str) -> HTTPException:
@@ -22,18 +22,21 @@ def fields(row: sqlite3.Row) -> dict[str, object]:
     }
 
 
-def summary(row: sqlite3.Row) -> ClaimSummary:
-    """Build a queue entry from a claim row joined with its customer's name."""
-    return ClaimSummary.model_validate(fields(row))
-
-
-def list_claims(db: sqlite3.Connection) -> list[ClaimSummary]:
-    """Return the queue in the order the claims came in."""
+def list_claims(db: sqlite3.Connection) -> list[QueueEntry]:
+    """Return the queue in the order the claims came in, with any decision."""
     rows = db.execute(
-        "SELECT claims.*, customers.name AS customer_name FROM claims"
-        " JOIN customers USING (customer_id) ORDER BY submitted_on, claim_id"
+        "SELECT claims.*, customers.name AS customer_name,"
+        " decisions.decision, decisions.payout FROM claims"
+        " JOIN customers USING (customer_id)"
+        " LEFT JOIN decisions USING (claim_id)"
+        " ORDER BY submitted_on, claim_id"
     ).fetchall()
-    return [summary(row) for row in rows]
+    return [
+        QueueEntry.model_validate(
+            {**fields(row), "decision": row["decision"], "payout": row["payout"]}
+        )
+        for row in rows
+    ]
 
 
 def get_claim(db: sqlite3.Connection, claim_id: str) -> Claim:

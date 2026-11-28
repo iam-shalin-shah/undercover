@@ -383,3 +383,11 @@ td.mono {
 th.amount {
   font-family: inherit;
 }
+
+td.decision {
+  white-space: nowrap;
+}
+
+td.decision .mono {
+  margin-left: 0.5rem;
+}

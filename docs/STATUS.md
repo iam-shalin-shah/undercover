@@ -10,7 +10,7 @@ The claims pilot from `docs/SPEC.md` is built, following `docs/PLAN.md`.
   - Claims move through `waiting`, `in_progress`, `waiting_for_signoff` and `decided`. A payment over the $1,000 approval limit is refused until a handler with authority signs off, and the sign-off releases the payment.
 - `agent/`: the UnderCover Agent, LangChain's `create_agent` on OpenRouter, using `openai/gpt-6-luna` with low reasoning, or the model in `MODEL_NAME`. `run(claim_id, thread_id)` fetches its instructions from the backend, marks the claim in progress, reads the claim, policy, history and wording through the API, records a decision and pays an approval. Each tool call, tool result and message is posted to the backend as a step.
 - `dashboard/`: React in UnderCover's brand, with light and dark mode.
-  - The queue (`#/`), with a count of claims in each state, refreshing every five seconds.
+  - The queue (`#/`), with a count of claims in each state and each claim's decision (approved, declined or referred) and payout, refreshing every five seconds.
   - Each claim in full (`#/claims/CLM-1001`): the claim, policy and documents; the decision with its reason, policy section and payment; the agent's steps, refreshed every two seconds while it works; a Run agent button; and a sign-off panel for payouts over the limit.
   - The agent's instructions, read only (`#/instructions`).
 - `e2e/`: Playwright tests of the queue, an approval under the limit, an approval over the limit with sign-off, a decline and the instructions page. They play the agent's part through the API, and run against their own backend on port 8001 (database `e2e/undercover-e2e.db`) and dashboard on port 5174, so they never touch the dev database.
