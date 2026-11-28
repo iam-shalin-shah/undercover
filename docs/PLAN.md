@@ -133,11 +133,11 @@ Builds the dashboard's frame in UnderCover's brand, the queue and the instructio
 
 Success criteria:
 
-- [ ] Vitest tests with a stubbed `fetch` cover the queue, the state counts, the status chips, the instructions page and money formatting
-- [ ] `npm run check:ts` passes with coverage of at least 80%, with strict TypeScript and no `any`
-- [ ] With `npm run dev`, the Playwright MCP server shows the queue at `http://localhost:5173` with 25 claims and 25 waiting
-- [ ] The Playwright MCP server shows the instructions page with the same text as `backend/instructions.md`, and no way to edit it
-- [ ] Screenshots in light and dark mode show the brand fonts and colors, rounded panels with no outlines, and no one-edge borders
+- [x] Vitest tests with a stubbed `fetch` cover the queue, the state counts, the status chips, the instructions page and money formatting
+- [x] `npm run check:ts` passes with coverage of at least 80%, with strict TypeScript and no `any`
+- [x] With `npm run dev`, the Playwright MCP server shows the queue at `http://localhost:5173` with 25 claims and 25 waiting
+- [x] The Playwright MCP server shows the instructions page with the same text as `backend/instructions.md`, and no way to edit it
+- [x] Screenshots in light and dark mode show the brand fonts and colors, rounded panels with no outlines, and no one-edge borders
 
 ## Phase 5: The dashboard: a claim in full
 
