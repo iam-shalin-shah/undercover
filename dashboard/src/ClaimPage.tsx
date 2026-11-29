@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { api } from "./api";
 import { StatusChip } from "./Chips";
-import { ClaimDetails, DecisionPanel, StepList } from "./ClaimParts";
+import { ClaimDetails, DecisionPanel, Progress, StepList } from "./ClaimParts";
 import { useLoader } from "./hooks";
 import { SignOffPanel } from "./SignOffPanel";
 
@@ -63,6 +63,7 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
           </div>
         )}
       </div>
+      <Progress claim={claim} />
       {claim.status === "in_progress" && (
         <p className="note">The agent is working on this claim.</p>
       )}

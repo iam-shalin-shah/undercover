@@ -40,7 +40,15 @@ export function summary(overrides: Partial<ClaimSummary> = {}): ClaimSummary {
 }
 
 export function entry(overrides: Partial<QueueEntry> = {}): QueueEntry {
-  return { ...summary(), decision: null, payout: null, ...overrides };
+  return {
+    ...summary(),
+    incident_location: "Rome, Italy",
+    plan: "premium",
+    decision: null,
+    payout: null,
+    paid: null,
+    ...overrides,
+  };
 }
 
 export function claim(overrides: Partial<Claim> = {}): Claim {

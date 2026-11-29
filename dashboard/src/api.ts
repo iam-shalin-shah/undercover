@@ -14,8 +14,11 @@ export interface ClaimSummary {
 }
 
 export interface QueueEntry extends ClaimSummary {
+  incident_location: string;
+  plan: string;
   decision: Verdict | null;
   payout: number | null;
+  paid: number | null;
 }
 
 export interface Item {

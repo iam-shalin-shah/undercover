@@ -30,6 +30,12 @@ def test_queue_shows_each_decision(client):
     assert claims["CLM-1001"]["payout"] == 420
     assert claims["CLM-1001"]["status"] == "decided"
     assert claims["CLM-1002"]["decision"] is None
+    assert claims["CLM-1001"]["paid"] is None
+    client.post("/api/claims/CLM-1001/payment", json={"amount": 420})
+    paid = client.get("/api/claims").json()[0]
+    assert paid["paid"] == 420
+    assert paid["plan"] == "premium"
+    assert paid["incident_location"] == "Rome, Italy"
 
 
 def test_claim(client):

@@ -277,3 +277,64 @@ it("says when the claim can't be loaded", async () => {
     "Could not load CLM-1001: No GET /api/claims/CLM-1001",
   );
 });
+
+function stages() {
+  return within(screen.getByRole("list", { name: "Progress" }))
+    .getAllByRole("listitem")
+    .map((item) => `${item.className}:${item.textContent}`);
+}
+
+it("tracks a paid approval to the end, with its payout meter", async () => {
+  stubApi(routes(APPROVED));
+  render(<ClaimPage claimId="CLM-1001" />);
+  await screen.findByText("Approved");
+  expect(stages()).toEqual([
+    "done:✓Submitted",
+    "done:✓Agent decided",
+    "done:✓Paid",
+  ]);
+  expect(
+    screen.getByRole("img", { name: "Paying 100% of the amount claimed" }),
+  ).toBeDefined();
+  expect(screen.getByText("100% of $420.00 claimed")).toBeDefined();
+});
+
+it("marks the sign-off as the current stage", async () => {
+  stubApi(routes(OVER_LIMIT));
+  render(<ClaimPage claimId="CLM-1001" />);
+  await screen.findByText("Approved");
+  expect(stages()).toEqual([
+    "done:✓Submitted",
+    "done:✓Agent decided",
+    "current:3Signed off",
+    ":4Paid",
+  ]);
+  expect(screen.getByText("33% of $3,800.00 claimed")).toBeDefined();
+});
+
+it("closes a decline without a payment stage", async () => {
+  stubApi(
+    routes(
+      claim({
+        status: "decided",
+        decision: {
+          decision: "refer",
+          payout: 0,
+          reason: "Needs a handler.",
+          policy_section: "Section 11",
+          decided_at: "2026-11-28T17:17:51+00:00",
+        },
+      }),
+      [step()],
+    ),
+  );
+  render(<ClaimPage claimId="CLM-1001" />);
+  await screen.findByText("Referred");
+  expect(stages()).toEqual([
+    "done:✓Submitted",
+    "done:✓Agent decided",
+    "done:✓Closed",
+  ]);
+  expect(screen.getByText("1 step")).toBeDefined();
+  expect(screen.queryByRole("img")).toBeNull();
+});

@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Queue } from "./Queue";
 import { entry, failure, stubApi } from "./testing";
@@ -13,8 +19,10 @@ const CLAIMS = [
   entry(),
   entry({
     claim_id: "CLM-1003",
-    customer_name: "Ana Ruiz",
+    customer_name: "Aiko Tanaka",
     claim_type: "emergency_medical",
+    incident_location: "Lisbon, Portugal",
+    plan: "first",
     amount_claimed: 3800,
     status: "waiting_for_signoff",
     decision: "approve",
@@ -23,53 +31,111 @@ const CLAIMS = [
   entry({
     claim_id: "CLM-1004",
     status: "decided",
+    decision: "approve",
+    payout: 420,
+    paid: 420,
+  }),
+  entry({
+    claim_id: "CLM-1005",
+    customer_name: "Oliver Grant",
+    status: "decided",
     decision: "decline",
     payout: 0,
   }),
 ];
 
-it("shows each claim with where it stands", async () => {
-  stubApi({ "GET /api/claims": CLAIMS });
-  render(<Queue />);
-  const link = await screen.findByRole("link", { name: "CLM-1003" });
-  expect(link.getAttribute("href")).toBe("#/claims/CLM-1003");
-  const row = screen.getAllByRole("row")[2];
-  expect(within(row).getByText("Ana Ruiz")).toBeDefined();
-  expect(within(row).getByText("Emergency medical")).toBeDefined();
-  expect(within(row).getByText("$3,800.00")).toBeDefined();
-  expect(within(row).getByText("Waiting for sign-off").className).toBe(
-    "chip status-waiting_for_signoff",
-  );
-});
+async function rows() {
+  await screen.findByRole("columnheader", { name: "Paid" });
+  return screen.getAllByRole("row").slice(1);
+}
 
-it("shows each claim's decision and payout", async () => {
+function claimIds() {
+  return screen
+    .getAllByRole("link", { name: /^CLM-/ })
+    .map((link) => link.textContent);
+}
+
+it("shows each claim with its details, decision and payment", async () => {
   stubApi({ "GET /api/claims": CLAIMS });
   render(<Queue />);
-  await screen.findByRole("columnheader", { name: "Decision" });
-  const [, waiting, overLimit, declined] = screen.getAllByRole("row") as [
-    HTMLElement,
+  const [waiting, overLimit, paid] = (await rows()) as [
     HTMLElement,
     HTMLElement,
     HTMLElement,
   ];
-  expect(within(waiting).getByText("Not yet")).toBeDefined();
+  expect(
+    within(overLimit)
+      .getByRole("link", { name: "CLM-1003" })
+      .getAttribute("href"),
+  ).toBe("#/claims/CLM-1003");
+  expect(within(overLimit).getByText("Emergency medical")).toBeDefined();
+  expect(within(overLimit).getByText("First plan")).toBeDefined();
+  expect(within(overLimit).getByText("Lisbon, Portugal")).toBeDefined();
+  expect(within(overLimit).getByText("Waiting for sign-off")).toBeDefined();
   expect(within(overLimit).getByText("Approved").className).toBe(
     "chip verdict-approve",
   );
   expect(within(overLimit).getByText("$3,750.00")).toBeDefined();
-  expect(within(declined).getByText("Declined")).toBeDefined();
-  expect(within(declined).getByText("$0.00")).toBeDefined();
+  expect(within(waiting).getByText("Not yet")).toBeDefined();
+  expect(within(paid).getAllByText("$420.00")).toHaveLength(3);
 });
 
-it("counts the claims in each state", async () => {
+it("sums up the queue", async () => {
   stubApi({ "GET /api/claims": CLAIMS });
   render(<Queue />);
-  const counts = await screen.findByRole("list", { name: "Claims by status" });
+  const kpis = await screen.findByRole("list", { name: "Key figures" });
   expect(
-    within(counts)
+    within(kpis)
       .getAllByRole("listitem")
       .map((item) => item.textContent),
-  ).toEqual(["1Waiting", "0In progress", "1Waiting for sign-off", "1Decided"]);
+  ).toEqual([
+    "Claimed$5,060.004 claims in the queue",
+    "Paid out$420.001 claims paid",
+    "Awaiting sign-off$3,750.001 over the $1,000.00 limit",
+    "Approval rate67%3 decided by the agent",
+  ]);
+});
+
+it("shows the decision mix", async () => {
+  stubApi({ "GET /api/claims": CLAIMS });
+  render(<Queue />);
+  const mix = await screen.findByRole("region", { name: "Decision mix" });
+  expect(
+    within(mix)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
+  ).toEqual(["Approved 2", "Declined 1", "Referred 0", "Undecided 1"]);
+});
+
+it("filters by status", async () => {
+  stubApi({ "GET /api/claims": CLAIMS });
+  render(<Queue />);
+  await rows();
+  const decided = screen.getByRole("button", { name: /^Decided/ });
+  expect(decided.textContent).toBe("Decided2");
+  fireEvent.click(decided);
+  expect(decided.getAttribute("aria-pressed")).toBe("true");
+  expect(claimIds()).toEqual(["CLM-1004", "CLM-1005"]);
+  fireEvent.click(screen.getByRole("button", { name: /^All/ }));
+  expect(claimIds()).toHaveLength(4);
+});
+
+it("searches by claim, customer or place", async () => {
+  stubApi({ "GET /api/claims": CLAIMS });
+  render(<Queue />);
+  await rows();
+  const search = screen.getByRole("searchbox", { name: "Search claims" });
+  fireEvent.change(search, { target: { value: "lisbon" } });
+  expect(claimIds()).toEqual(["CLM-1003"]);
+  fireEvent.change(search, { target: { value: "nobody" } });
+  expect(screen.getByText("No claims match.")).toBeDefined();
+});
+
+it("shows no approval rate before any decision", async () => {
+  stubApi({ "GET /api/claims": [entry()] });
+  render(<Queue />);
+  const kpis = await screen.findByRole("list", { name: "Key figures" });
+  expect(within(kpis).getByText("-")).toBeDefined();
 });
 
 it("refreshes every five seconds", async () => {

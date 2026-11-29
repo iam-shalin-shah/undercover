@@ -37,3 +37,7 @@ export function label(code: string): string {
 export function timestamp(iso: string): string {
   return iso.replace("T", " ").replace("+00:00", " UTC");
 }
+
+export function percent(fraction: number): string {
+  return `${String(Math.round(fraction * 100))}%`;
+}

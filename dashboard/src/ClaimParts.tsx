@@ -1,6 +1,6 @@
 import type { Claim, Policy, Step, StepKind } from "./api";
 import { VerdictChip } from "./Chips";
-import { label, money, timestamp } from "./format";
+import { label, money, percent, timestamp } from "./format";
 
 const STEP_KINDS: Record<StepKind, string> = {
   tool_call: "Tool call",
@@ -115,6 +115,12 @@ export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
             <VerdictChip verdict={decision.decision} />
             <span className="payout">{money(decision.payout)}</span>
           </div>
+          {decision.decision === "approve" && (
+            <PayoutMeter
+              payout={decision.payout}
+              claimed={claim.amount_claimed}
+            />
+          )}
           <p>{decision.reason}</p>
           <dl className="facts">
             <dt>Policy section</dt>
@@ -145,13 +151,20 @@ export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
 export function StepList({ steps }: Readonly<{ steps: Step[] }>) {
   return (
     <section className="panel" aria-label="Agent's steps">
-      <h2>What the agent did</h2>
+      <h2>
+        What the agent did{" "}
+        {steps.length > 0 && (
+          <span className="count-badge">
+            {steps.length} {steps.length === 1 ? "step" : "steps"}
+          </span>
+        )}
+      </h2>
       {steps.length === 0 ? (
         <p className="note">The agent hasn't worked on this claim yet.</p>
       ) : (
         <ol className="steps">
           {steps.map((step) => (
-            <li key={step.id} className="step">
+            <li key={step.id} className={`step step-${step.kind}`}>
               <details open={step.kind === "message"}>
                 <summary>
                   <span className="step-kind">{STEP_KINDS[step.kind]}</span>
@@ -164,5 +177,61 @@ export function StepList({ steps }: Readonly<{ steps: Step[] }>) {
         </ol>
       )}
     </section>
+  );
+}
+
+function PayoutMeter({
+  payout,
+  claimed,
+}: Readonly<{ payout: number; claimed: number }>) {
+  const share = percent(payout / claimed);
+  return (
+    <div className="meter-wrap">
+      <div
+        className="meter"
+        role="img"
+        aria-label={`Paying ${share} of the amount claimed`}
+      >
+        <span style={{ width: share }} />
+      </div>
+      <span className="note">
+        {share} of {money(claimed)} claimed
+      </span>
+    </div>
+  );
+}
+
+function stageClass(done: boolean, current: boolean): string {
+  if (done) return "done";
+  return current ? "current" : "";
+}
+
+export function Progress({ claim }: Readonly<{ claim: Claim }>) {
+  const { decision } = claim;
+  const stages: [string, boolean][] = [
+    ["Submitted", true],
+    ["Agent decided", decision !== null],
+  ];
+  if (claim.status === "waiting_for_signoff" || claim.sign_off)
+    stages.push(["Signed off", claim.sign_off !== null]);
+  stages.push(
+    decision && decision.decision !== "approve"
+      ? ["Closed", true]
+      : ["Paid", claim.payment !== null],
+  );
+  const current = stages.findIndex(([, done]) => !done);
+  return (
+    <ol className="progress" aria-label="Progress">
+      {stages.map(([name, done], index) => (
+        <li
+          key={name}
+          className={stageClass(done, index === current)}
+          aria-current={index === current ? "step" : undefined}
+        >
+          <span className="progress-dot">{done ? "✓" : index + 1}</span>
+          {name}
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -51,8 +51,11 @@ class ClaimSummary(BaseModel):
 
 
 class QueueEntry(ClaimSummary):
+    incident_location: str
+    plan: str
     decision: Verdict | None
     payout: float | None
+    paid: float | None
 
 
 class Claim(ClaimSummary):

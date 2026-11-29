@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { POLICY, claim, stubApi, summary } from "./testing";
+import { POLICY, claim, entry, stubApi } from "./testing";
 
 afterEach(() => {
   cleanup();
@@ -17,7 +17,7 @@ function go(hash: string) {
 }
 
 it("opens on the queue", async () => {
-  stubApi({ "GET /api/claims": [summary()] });
+  stubApi({ "GET /api/claims": [entry()] });
   render(<App />);
   expect(
     await screen.findByRole("heading", { name: "Claims queue" }),
@@ -29,7 +29,7 @@ it("opens on the queue", async () => {
 
 it("moves between pages as the address changes", async () => {
   stubApi({
-    "GET /api/claims": [summary()],
+    "GET /api/claims": [entry()],
     "GET /api/agent/instructions": { text: "Decide claims." },
     "GET /api/claims/CLM-1001": claim(),
     "GET /api/claims/CLM-1001/steps": [],

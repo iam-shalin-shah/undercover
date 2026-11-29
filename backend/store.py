@@ -26,14 +26,24 @@ def list_claims(db: sqlite3.Connection) -> list[QueueEntry]:
     """Return the queue in the order the claims came in, with any decision."""
     rows = db.execute(
         "SELECT claims.*, customers.name AS customer_name,"
-        " decisions.decision, decisions.payout FROM claims"
+        " json_extract(policies.data, '$.plan') AS plan,"
+        " decisions.decision, decisions.payout, payments.amount AS paid FROM claims"
         " JOIN customers USING (customer_id)"
+        " JOIN policies"
+        " ON policies.policy_id = json_extract(claims.data, '$.policy_id')"
         " LEFT JOIN decisions USING (claim_id)"
+        " LEFT JOIN payments USING (claim_id)"
         " ORDER BY submitted_on, claim_id"
     ).fetchall()
     return [
         QueueEntry.model_validate(
-            {**fields(row), "decision": row["decision"], "payout": row["payout"]}
+            {
+                **fields(row),
+                "plan": row["plan"],
+                "decision": row["decision"],
+                "payout": row["payout"],
+                "paid": row["paid"],
+            }
         )
         for row in rows
     ]
